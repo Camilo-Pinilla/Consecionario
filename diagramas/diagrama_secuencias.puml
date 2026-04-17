@@ -1,0 +1,98 @@
+@startuml Diagrama de Secuencias - Concesionario
+
+actor Cliente
+participant "LoginForm" as LF
+participant "Helpers" as H
+participant "Customer" as C
+participant "RegisterCustomerForm" as RCF
+participant "MenuForm" as MF
+participant "Vehicle" as V
+participant "RegisterPurchaseForm" as RPF
+participant "Purchase" as P
+participant "PaymentsType" as PT
+
+== Registro de Cliente ==
+
+Cliente -> LF : Clic "Registrarse"
+LF -> RCF : new RegisterCustomerForm(customer)
+Cliente -> RCF : Ingresa datos personales
+RCF -> RCF : Validar campos (email, edad 18-100)
+RCF -> C : addCustomer(id, identification, name, lastName, age, email, pass)
+C --> RCF : Cliente registrado
+RCF -> LF : Volver a LoginForm
+
+== Inicio de Sesion ==
+
+Cliente -> LF : Ingresa identificacion y contrasena
+LF -> H : login(identification, pass)
+H -> C : getCustomersList()
+C --> H : ArrayList<Customer>
+H --> LF : Customer (autenticado) / null (fallo)
+
+alt Autenticacion exitosa
+    LF -> MF : new MenuForm(customer, loggedCustomer)
+else Autenticacion fallida
+    LF --> Cliente : Mostrar mensaje de error
+end
+
+== Busqueda de Vehiculo ==
+
+Cliente -> MF : Clic "Buscar por Placa/Modelo/Marca"
+MF -> V : findByPlate(plate) / findByModel(model) / findByBrand(brand)
+V --> MF : Vehicle encontrado / null
+
+alt Vehiculo encontrado
+    MF --> Cliente : Mostrar dialogo con datos del vehiculo
+else No encontrado
+    MF --> Cliente : Mostrar mensaje "No encontrado"
+end
+
+== Consultar Ultimo Vehiculo ==
+
+Cliente -> MF : Clic "Ultimo reporte"
+MF -> V : getLastVehicle()
+V --> MF : Vehicle (del Stack)
+MF --> Cliente : Mostrar dialogo con datos del vehiculo
+
+== Realizar Compra ==
+
+Cliente -> MF : Clic "Realizar compra"
+MF -> RPF : new RegisterPurchaseForm(customer, loggedCustomer, vehicle, purchase, payments)
+Cliente -> RPF : Buscar vehiculo por marca
+RPF -> V : findByBrand(brand)
+V --> RPF : Vehicle encontrado
+RPF --> Cliente : Mostrar informacion del vehiculo
+
+Cliente -> RPF : Seleccionar metodo de pago
+
+alt Pago con Tarjeta
+    Cliente -> RPF : Ingresa numero de tarjeta
+    RPF -> PT : addCardPayment(id, cardNumber)
+else Pago en Efectivo
+    Cliente -> RPF : Ingresa monto en efectivo
+    RPF -> PT : addCashPayment(id, cashAmount)
+else Pago Mixto
+    Cliente -> RPF : Ingresa tarjeta y monto
+    RPF -> PT : addMixedPayment(id, cardNumber, cashAmount)
+end
+
+RPF -> P : addBuy(id, idCustomer, idVehicle, idPaymentType)
+RPF -> V : putAvailability(idVehicle)
+V --> RPF : Disponibilidad actualizada
+RPF --> Cliente : Compra registrada exitosamente
+RPF -> MF : Volver a MenuForm
+
+== Ver Reporte de Inventario ==
+
+Cliente -> MF : Clic "Reporte inventario"
+MF -> V : getVehicleList()
+V --> MF : ArrayList<Vehicle>
+MF --> Cliente : Mostrar tabla con estadisticas (total modelos, unidades, precios min/max/promedio)
+
+== Cerrar Sesion ==
+
+Cliente -> MF : Clic "Salir"
+MF -> LF : new LoginForm(customer)
+MF -> MF : dispose()
+
+@enduml

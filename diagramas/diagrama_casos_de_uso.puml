@@ -1,0 +1,35 @@
+@startuml Diagrama de Casos de Uso - Concesionario
+
+left to right direction
+
+actor "Cliente" as cliente
+
+rectangle "Sistema Concesionario" {
+    usecase "Iniciar Sesion" as UC1
+    usecase "Registrarse" as UC2
+    usecase "Ver Inventario de Vehiculos" as UC3
+    usecase "Buscar Vehiculo por Placa" as UC4
+    usecase "Buscar Vehiculo por Modelo" as UC5
+    usecase "Buscar Vehiculo por Marca" as UC6
+    usecase "Consultar Ultimo Vehiculo Registrado" as UC7
+    usecase "Realizar Compra" as UC8
+    usecase "Seleccionar Metodo de Pago" as UC9
+    usecase "Ver Reporte de Inventario" as UC10
+    usecase "Cerrar Sesion" as UC11
+}
+
+cliente -- UC1
+cliente -- UC2
+cliente -- UC3
+cliente -- UC4
+cliente -- UC5
+cliente -- UC6
+cliente -- UC7
+cliente -- UC8
+cliente -- UC10
+cliente -- UC11
+
+UC8 ..> UC9 : <<include>>
+UC1 ..> UC3 : <<include>>
+
+@enduml

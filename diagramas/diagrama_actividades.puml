@@ -1,0 +1,113 @@
+@startuml Diagrama de Actividades - Concesionario
+
+start
+
+:Abrir aplicacion;
+
+:Mostrar LoginForm;
+
+if (¿Usuario registrado?) then (Si)
+    :Ingresar identificacion y contrasena;
+    :Validar credenciales;
+
+    if (¿Credenciales validas?) then (Si)
+        :Acceder al MenuForm;
+    else (No)
+        :Mostrar mensaje de error;
+        stop
+    endif
+else (No)
+    :Abrir RegisterCustomerForm;
+    :Ingresar datos personales;
+    :Validar campos (email, edad 18-100);
+
+    if (¿Datos validos?) then (Si)
+        :Registrar cliente;
+        :Volver a LoginForm;
+        :Ingresar identificacion y contrasena;
+        :Validar credenciales;
+        :Acceder al MenuForm;
+    else (No)
+        :Mostrar errores de validacion;
+        stop
+    endif
+endif
+
+repeat
+    :Mostrar menu principal con tabla de vehiculos;
+
+    switch (Accion del usuario)
+    case (Buscar por Placa)
+        :Ingresar placa;
+        :Buscar vehiculo por placa;
+        if (¿Encontrado?) then (Si)
+            :Mostrar datos del vehiculo;
+        else (No)
+            :Mostrar "No encontrado";
+        endif
+
+    case (Buscar por Modelo)
+        :Ingresar modelo;
+        :Buscar vehiculo por modelo;
+        if (¿Encontrado?) then (Si)
+            :Mostrar datos del vehiculo;
+        else (No)
+            :Mostrar "No encontrado";
+        endif
+
+    case (Buscar por Marca)
+        :Ingresar marca;
+        :Buscar vehiculo por marca;
+        if (¿Encontrado?) then (Si)
+            :Mostrar datos del vehiculo;
+        else (No)
+            :Mostrar "No encontrado";
+        endif
+
+    case (Ultimo Reporte)
+        :Obtener ultimo vehiculo del Stack;
+        :Mostrar datos del vehiculo;
+
+    case (Realizar Compra)
+        :Abrir RegisterPurchaseForm;
+        :Buscar vehiculo por marca;
+
+        if (¿Vehiculo encontrado?) then (Si)
+            :Mostrar informacion del vehiculo;
+            :Seleccionar metodo de pago;
+
+            switch (Metodo de pago)
+            case (Tarjeta)
+                :Ingresar numero de tarjeta;
+                :Registrar pago con tarjeta;
+            case (Efectivo)
+                :Ingresar monto en efectivo;
+                :Registrar pago en efectivo;
+            case (Mixto)
+                :Ingresar tarjeta y monto;
+                :Registrar pago mixto;
+            endswitch
+
+            :Registrar compra;
+            :Actualizar disponibilidad del vehiculo;
+            :Volver al MenuForm;
+        else (No)
+            :Mostrar "Vehiculo no encontrado";
+        endif
+
+    case (Reporte Inventario)
+        :Obtener lista de vehiculos;
+        :Calcular estadisticas (total, min, max, promedio);
+        :Mostrar reporte con tabla de estadisticas;
+
+    case (Salir)
+    endswitch
+
+repeat while (Accion != Salir)
+
+:Cerrar sesion;
+:Volver a LoginForm;
+
+stop
+
+@enduml
